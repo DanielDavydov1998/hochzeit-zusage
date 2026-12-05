@@ -124,10 +124,6 @@ body.locked { overflow: hidden; }
   animation: orb var(--dur, 8s) ease-in-out infinite alternate;
 }
 @keyframes orb { from { transform: translate(0, 0) scale(.85); opacity: .35; } to { transform: translate(var(--dx, 10px), var(--dy, -20px)) scale(1.1); opacity: .85; } }
-.credit {
-  position: absolute; left: 0; right: 64px; bottom: 6px; z-index: 2; margin: 0; padding-left: 64px;
-  text-align: center; font-size: 9px; letter-spacing: .02em; color: var(--ink); opacity: .38; pointer-events: none;
-}
 .closing { margin: 0; font-family: var(--f-script); font-size: 32px; line-height: 1.15; color: var(--ink); text-wrap: balance; }
 
 .js .reveal {
@@ -204,18 +200,6 @@ body.locked { overflow: hidden; }
 .js .intro:not(.opening) .intro-cap { animation: capIn 1.2s ease .5s both, capPulse 2.6s ease-in-out 2s infinite; }
 @keyframes capPulse { 50% { opacity: .55; } }
 .opening .intro-cap { opacity: 0; animation: none; }
-.music-btn {
-  position: fixed; right: max(14px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); z-index: 30;
-  width: 44px; height: 44px; padding: 11px; border: 0; border-radius: 50%; cursor: pointer;
-  background: rgba(255, 250, 243, .82); color: #8e3b47; box-shadow: 0 4px 16px rgba(80, 50, 40, .18);
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-}
-.music-btn svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.music-btn .mute { opacity: 1; transition: opacity .2s; }
-.music-btn[aria-pressed="true"] .mute { opacity: 0; }
-.music-btn[aria-pressed="true"] svg { animation: notePulse 1.6s ease-in-out infinite; }
-@keyframes notePulse { 50% { transform: scale(1.08); } }
-.music-btn:focus-visible { outline: 2px solid #8e3b47; outline-offset: 3px; }
 .flash {
   position: absolute; inset: 0; opacity: 0; pointer-events: none;
   background: radial-gradient(60% 50% at 50% 50%, #fffaf0, rgba(255, 244, 226, .6) 60%, rgba(255, 244, 226, 0));
@@ -304,10 +288,6 @@ body.locked { overflow: hidden; }
   <div class="flash"></div>
 </div>
 
-<audio id="music" src="hava-nagila-fluegel.mp3" preload="auto" loop></audio>
-<button type="button" class="music-btn" id="musicBtn" aria-label="Музыка" aria-pressed="false" hidden>
-  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5a2.5 2.5 0 1 1-2.5-2.5c.9 0 1.7.5 2.1 1.2V5.5l10-2v12a2.5 2.5 0 1 1-2.5-2.5c.9 0 1.7.5 2.1 1.2V7.3L9 8.9z" fill="currentColor"/><path class="mute" d="M3 3l18 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
-</button>
 
 <main class="scene" id="scene">
   <canvas id="flora" aria-hidden="true"></canvas>
@@ -353,7 +333,6 @@ body.locked { overflow: hidden; }
 
     <p class="closing reveal" style="--i:7">Будем рады видеть вас!</p>
   </article>
-  <p class="credit">Фортепиано: Salamander Grand Piano · Alexander Holm · CC BY 3.0</p>
 </main>
 
 <canvas id="fx" aria-hidden="true"></canvas>
@@ -676,40 +655,9 @@ body.locked { overflow: hidden; }
   });
 
   /* ---------- Tor ---------- */
-  /* ---------- Musik ---------- */
-  var music = (function () {
-    var a = document.getElementById('music'), btn = document.getElementById('musicBtn'), on = false, fadeT;
-    function show() { btn.hidden = false; btn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
-    function fadeTo(v, ms, then) {
-      clearInterval(fadeT);
-      var from = a.volume, t0 = Date.now();
-      fadeT = setInterval(function () {
-        var k = Math.min(1, (Date.now() - t0) / ms);
-        a.volume = from + (v - from) * k;
-        if (k >= 1) { clearInterval(fadeT); if (then) then(); }
-      }, 40);
-    }
-    function play() {
-      on = true; show();
-      a.volume = 0;
-      var p = a.play();
-      if (p && p.catch) p.catch(function () { on = false; show(); });
-      fadeTo(.8, 2500);
-    }
-    function stop() { on = false; show(); fadeTo(0, 600, function () { a.pause(); }); }
-    btn.addEventListener('click', function (e) { e.stopPropagation(); on ? stop() : play(); });
-    // im Hintergrund pausieren, beim Zurückkehren weiterspielen
-    document.addEventListener('visibilitychange', function () {
-      if (!on) return;
-      if (document.hidden) a.pause(); else a.play().catch(function () {});
-    });
-    return { play: play, show: show };
-  })();
-
   var intro = document.getElementById('intro'), stage = document.getElementById('stage'), gate = document.getElementById('gate');
 
   if (reduce) {
-    music.show();
     intro.parentNode.removeChild(intro);
     renderScene(false); html.classList.add('revealed');
     return;
@@ -929,11 +877,10 @@ body.locked { overflow: hidden; }
     setTimeout(function () { if (intro.parentNode) intro.parentNode.removeChild(intro); }, 1000);
     fx.ambient(16);
   }
-  // Chuppa öffnet erst beim Antippen – dabei startet auch die Musik
+  // Chuppa öffnet erst beim Antippen
   intro.addEventListener('click', function () {
     if (intro.classList.contains('opening')) return;
     timers.forEach(clearTimeout);
-    music.play();
     open(); setTimeout(through, 1900); setTimeout(done, 3000);
   });
 })();
